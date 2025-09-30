@@ -1,0 +1,38 @@
+{
+  "apiVersion": "autonomx/v1",
+  "kind": "Playbook",
+  "metadata": {
+    "id": "pb_news_1",
+    "name": "news-to-cat",
+    "version": 1,
+    "namespace": "satnews"
+  },
+  "spec": {
+    "params": {},
+    "schedule": {
+      "enabled": true,
+      "type": "interval",
+      "every": "PT10M",
+      "retryOnMiss": true
+    },
+    "entry": "get_topic",
+    "steps": [
+      {
+        "id": "get_topic",
+        "type": "shell",
+        "with": {
+          "cmd": "/opt/app/autonomx/playbook/scripts/satnews.sh"
+        }
+      },
+      {
+        "id": "save_titles",
+        "type": "python",
+        "with": {
+	  "cmd": "/opt/app/autonomx/playbook/scripts/satnews_save.py",
+          "input": "{{steps.get_topic.output}}"
+        }
+      }
+    ]
+  }
+}
+
